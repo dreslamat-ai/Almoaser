@@ -63,7 +63,13 @@ echo "✓ $(basename "$OUT") — $(du -h "$OUT" | cut -f1) — محفوظ منه
 # **تُعمّى قبل الرفع.** الملف يحوي بيانات عملاء مالية وكلمات مرور ERP، ورفعه
 # لأي تخزين يجعله في مكانين. المعمّى بمفتاح لا يوجد إلا هنا يبقى بلا قيمة حتى
 # لو تسرّب التخزين — وهو الفارق بين نسخة احتياطية وتسريب مؤجَّل.
-REMOTE=${BACKUP_REMOTE:-r2:almoaser-backups}
+# 🔴 كان r2: — وهو ريموت القراءة، مفاتيحه ١٤ محرفاً فيرفضها R2 («should be 32»).
+# فكان السطر يطبع «⚠ تعذّر الرفع الخارجي» كل ليلة من غير ما يرفع حاجة.
+# والنسخة الخارجية كانت بتتاخد فعلاً من backup-all.sh بـr2backup: فمافيش فقد،
+# لكن تحذير يومي بيتكرر بيتحول ضجيج ويخفي عطلاً حقيقياً لو حصل.
+REMOTE=${BACKUP_REMOTE:-r2backup:almoaser-backups}
+# cron بيشتغل بلا HOME فrclone مابيلاقيش إعداده — نفس الحادثة المسجلة في backup-all.sh
+export RCLONE_CONFIG=${RCLONE_CONFIG:-/home/eipsys/.config/rclone/rclone.conf}
 PASSFILE=${BACKUP_PASSFILE:-/home/eipsys/.config/backup-passphrase}
 
 if command -v rclone >/dev/null 2>&1 && [ -r "$PASSFILE" ]; then
